@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>力士の課題</title>
+<title>色が変わったら押す課題</title>
 <style>
 :root{
-  --red:#e53935; --green:#22a06b; --green-d:#1a7f55;
+  --red:#e53935; --green:#22a06b; --btn:#374151; --btn-d:#1f2937;
   --bg:#f4f6fa; --card:#fff; --text:#1f2937; --sub:#6b7280; --line:#e5e7eb; --accent:#2563eb;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -20,11 +20,11 @@ body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothi
 #count{font-size:18px;color:var(--sub);font-variant-numeric:tabular-nums}
 #pauseBtn{font-size:16px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
 #area{position:fixed;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(130px + env(safe-area-inset-bottom));background:#fff;overflow:hidden}
-#block{position:absolute;left:0;top:0;display:none;will-change:transform}
-#block img{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none;-webkit-user-drag:none;transform:scaleX(-1)}
+/* 四角の図形 */
+#block{position:absolute;left:0;top:0;display:none;will-change:transform;border-radius:8%;box-shadow:0 0 0 2px rgba(0,0,0,.15),0 4px 10px rgba(0,0,0,.15)}
 #bottom{position:fixed;left:0;right:0;bottom:0;height:calc(130px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-#hit{width:min(60%,520px);height:92px;border:none;border-radius:24px;background:var(--green);color:#fff;font-size:34px;font-weight:700;letter-spacing:.1em;box-shadow:0 6px 0 var(--green-d);touch-action:manipulation;cursor:pointer;transition:transform .05s,box-shadow .05s}
-#hit.pressed{transform:translateY(5px);box-shadow:0 1px 0 var(--green-d)}
+#hit{width:min(60%,520px);height:92px;border:none;border-radius:24px;background:var(--btn);color:#fff;font-size:34px;font-weight:700;letter-spacing:.1em;box-shadow:0 6px 0 var(--btn-d);touch-action:manipulation;cursor:pointer;transition:transform .05s,box-shadow .05s}
+#hit.pressed{transform:translateY(5px);box-shadow:0 1px 0 var(--btn-d)}
 #toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);padding:14px 32px;border-radius:999px;font-size:38px;font-weight:700;color:#fff;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;white-space:nowrap;z-index:4}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #pauseLayer{position:fixed;inset:0;background:rgba(255,255,255,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:6;font-size:32px;font-weight:700}
@@ -33,9 +33,9 @@ body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothi
 .card{background:var(--card);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:32px 36px;width:min(640px,100%);margin:auto}
 h1{font-size:26px;margin:0 0 6px;text-align:center}
 .lead{text-align:center;color:var(--sub);margin:0 0 20px;font-size:17px;line-height:1.6}
-.demo{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;font-size:16px;color:var(--sub);min-height:90px}
-.demo img{width:90px;height:90px;transform:scaleX(-1)}
-#loadMsg{text-align:center;font-size:14px;color:var(--sub);margin:0 0 18px;line-height:1.6}
+.demo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px;font-size:18px;color:var(--text)}
+.demo div{display:flex;align-items:center;gap:10px}
+.sq{display:inline-block;width:48px;height:48px;border-radius:8%;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
 .row{margin-bottom:20px}
 .label{font-size:15px;color:var(--sub);margin-bottom:8px;font-weight:600}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
@@ -44,6 +44,9 @@ h1{font-size:26px;margin:0 0 6px;text-align:center}
 .seg input:checked+label{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text)}
 .inline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.checks{display:flex;gap:24px;font-size:18px}
+.checks label{display:flex;align-items:center;gap:8px}
+.checks input{width:28px;height:28px}
 .switch{position:relative;width:56px;height:32px;flex:none}
 .switch input{display:none}
 .switch span{position:absolute;inset:0;background:#d1d5db;border-radius:999px;transition:.2s;cursor:pointer}
@@ -56,6 +59,7 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
 .stepbox{background:var(--bg);border-radius:14px;padding:14px 16px}
 .stepbox .inline{margin-bottom:10px;font-size:17px}
 .eq{margin-top:4px;font-size:14px;color:var(--sub);line-height:1.7}
+#warnMsg{color:#d32f2f;text-align:center;min-height:22px;font-size:15px}
 .primary{display:block;width:100%;margin-top:12px;padding:18px;border:none;border-radius:16px;background:var(--accent);color:#fff;font-size:22px;font-weight:700;cursor:pointer}
 .primary:disabled{background:#9ca3af;cursor:default}
 .secondary{padding:14px 24px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--text)}
@@ -67,14 +71,6 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
 .meter div{height:100%;background:var(--green)}
 .small{font-size:15px;color:var(--sub);line-height:1.7}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.pair{display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0 12px;font-size:28px;color:var(--sub)}
-.pair img{width:170px;height:170px;transform:scaleX(-1)}
-.bigstep{display:flex;align-items:center;justify-content:center;gap:24px;margin:16px 0 8px}
-.bigstep button{width:90px;height:90px;border-radius:24px;border:1px solid var(--line);background:#fff;font-size:44px;cursor:pointer;touch-action:manipulation;color:var(--text)}
-#aVal{font-size:72px;font-weight:800;min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
-.mark{font-size:110px;font-weight:800;text-align:center;line-height:1.1}
-.mark.ok{color:var(--green)} .mark.ng{color:var(--red)}
-.countbox{background:var(--bg);border-radius:18px;padding:12px 18px 18px;margin-bottom:20px}
 </style>
 </head>
 <body>
@@ -91,21 +87,31 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
 <!-- 設定画面 -->
 <div id="setup" class="screen">
   <div class="card">
-    <h1>力士の課題</h1>
-    <p class="lead" id="lead"></p>
-    <div class="demo" id="demo">画像を読み込み中…</div>
-    <p id="loadMsg"></p>
+    <h1>色が変わったら押す課題</h1>
+    <div class="demo" id="demo"></div>
 
     <div class="row">
       <div class="label">ゲーム</div>
       <div class="seg">
         <input type="radio" name="game" id="g1" value="react" checked><label for="g1">追視</label>
-        <input type="radio" name="game" id="g2" value="count"><label for="g2">追視＋数える</label>
+        <input type="radio" name="game" id="g2" value="dummy"><label for="g2">ダミー色あり</label>
       </div>
     </div>
-    <div class="row ct" style="display:none">
-      <div class="label">数える力士</div>
-      <select id="target"></select>
+    <div class="row dm" style="display:none">
+      <div class="label">ダミーの色（押してはいけない色）</div>
+      <div class="checks">
+        <label><input type="checkbox" id="dmYellow" checked>黄色</label>
+        <label><input type="checkbox" id="dmGreen" checked>緑色</label>
+      </div>
+    </div>
+    <div class="row dm" style="display:none">
+      <div class="label">ダミーの割合</div>
+      <select id="dmRatio">
+        <option value="0.2">2割</option>
+        <option value="0.3" selected>3割</option>
+        <option value="0.4">4割</option>
+        <option value="0.5">5割</option>
+      </select>
     </div>
     <div class="row">
       <div class="label">速さ</div>
@@ -116,7 +122,7 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
       </div>
     </div>
     <div class="row">
-      <div class="label">廻し姿に変わる位置</div>
+      <div class="label">色が変わる位置</div>
       <select id="mode">
         <option value="random" selected>画面全体（評価・比較用）</option>
         <option value="left">左半分のみ</option>
@@ -159,32 +165,8 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
         <button type="button" id="plus">＋</button>
       </div>
     </div>
-    <button class="primary" id="startBtn" disabled>開始</button>
-  </div>
-</div>
-
-<!-- 数える力士の提示（追視＋数える） -->
-<div id="intro" class="screen" style="display:none">
-  <div class="card">
-    <h1>この力士を数えてください</h1>
-    <div class="pair"><img id="introK" alt="">→<img id="introM" alt=""></div>
-    <p class="lead">いつもどおり、廻し姿になったらボタンを押してください。<br>
-      それとあわせて、<b>この力士</b>が何回通ったかを心の中で数えてください。<br>ほかの力士は数えません。</p>
-    <button class="primary" id="introBtn">はじめる</button>
-  </div>
-</div>
-
-<!-- 回答画面（追視＋数える） -->
-<div id="answer" class="screen" style="display:none">
-  <div class="card">
-    <h1>この力士は何回通りましたか？</h1>
-    <div class="pair"><img id="ansK" alt="">→<img id="ansM" alt=""></div>
-    <div class="bigstep">
-      <button type="button" id="aMinus">−</button>
-      <span id="aVal">0</span>
-      <button type="button" id="aPlus">＋</button>
-    </div>
-    <button class="primary" id="ansBtn">答える</button>
+    <div id="warnMsg"></div>
+    <button class="primary" id="startBtn">開始</button>
   </div>
 </div>
 
@@ -201,95 +183,43 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
 </div>
 
 <script>
-// ===== 画像の設定（ファイル名を変えた場合はここと sw.js の両方を書き換える） =====
-const CHARS = [
-  { name:'青い浴衣', kimono:'kimono1.png', mawashi:'mawashi1.png' },
-  { name:'緑の着物', kimono:'kimono2.png', mawashi:'mawashi2.png' },
-  { name:'オレンジ', kimono:'kimono3.png', mawashi:'mawashi3.png' },
-  { name:'花柄',     kimono:'kimono4.png', mawashi:'mawashi4.png' },
-  { name:'羽織袴',   kimono:'kimono5.png', mawashi:'mawashi5.png' },
-];
-const BG_REMOVE = true;   // 画像の灰色の背景を自動で透明にする
+// ===== 色の設定（変えたいときはここを書き換える） =====
+const BLUE = '#1e40ff';   // 最初の色
+const RED  = '#e53935';   // 押す色
+const DUMMY = { yellow:{ name:'黄色', code:'#fdd835' }, green:{ name:'緑色', code:'#43a047' } };
 
 const $ = id => document.getElementById(id);
 const area = $('area'), block = $('block'), toast = $('toast');
 const MIN_WINDOW = 1000;  // 変化してから最低この時間(ms)は反応を受け付ける
 
-let game, crossSec, totalTrials, mode, step, useFx, trialNo = 0;
-let t = null, records = [], falseAlarms = 0, ctx = null;
+let game, crossSec, totalTrials, mode, step, useFx, dmRatio, dmColors = [], trialNo = 0;
+let t = null, records = [], falseAlarms = 0, ctx = null, seq = [];
 let level = 0.5, minLevel = 0.5;
 let running = false, paused = false, pauseStart = 0, pendingNext = false;
-let sprites = [], bag = [], bgFailed = false;
-let targetIdx = 0, seq = [], targetCount = 0, answerVal = 0, answerOK = null;
-
-$('target').innerHTML = CHARS.map((c, i) => `<option value="${i}">${c.name}</option>`).join('');
-
-// ---- 画像の読み込みと背景の透明化 ----
-function loadImg(src){
-  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(src); im.src = src; });
-}
-function removeBg(im){
-  try{
-    const S = 480, c = document.createElement('canvas'); c.width = c.height = S;
-    const g = c.getContext('2d'); g.drawImage(im, 0, 0, S, S);
-    const d = g.getImageData(0, 0, S, S), px = d.data;
-    const r0 = px[0], g0 = px[1], b0 = px[2], tol = 24;
-    const seen = new Uint8Array(S * S), stack = [];
-    for (let i = 0; i < S; i++) stack.push(i, (S - 1) * S + i, i * S, i * S + S - 1);
-    while (stack.length){
-      const p = stack.pop();
-      if (seen[p]) continue; seen[p] = 1;
-      const k = p * 4;
-      if (Math.abs(px[k] - r0) > tol || Math.abs(px[k+1] - g0) > tol || Math.abs(px[k+2] - b0) > tol) continue;
-      px[k+3] = 0;
-      const x = p % S, y = (p / S) | 0;
-      if (x > 0) stack.push(p - 1); if (x < S - 1) stack.push(p + 1);
-      if (y > 0) stack.push(p - S); if (y < S - 1) stack.push(p + S);
-    }
-    g.putImageData(d, 0, 0);
-    return c.toDataURL('image/png');
-  }catch(e){ return null; }
-}
-async function prepare(src){
-  const im = await loadImg(src);
-  let url = null;
-  if (BG_REMOVE){ url = removeBg(im); if (!url) bgFailed = true; }
-  const el = new Image(); el.alt = ''; el.draggable = false; el.src = url || src;
-  try { if (el.decode) await el.decode(); } catch(e){}
-  return el;
-}
-async function preload(){
-  try{
-    for (const c of CHARS){
-      const k = await prepare(c.kimono), m = await prepare(c.mawashi);
-      block.appendChild(k); block.appendChild(m);
-      sprites.push({ name: c.name, k, m });
-    }
-    $('loadMsg').textContent = bgFailed ? '※背景を透明にできなかったため、灰色の背景のまま表示しています（Web上に置くと透明になります）' : '';
-    $('startBtn').disabled = false;
-    updateGameUI();
-  }catch(e){
-    $('demo').textContent = '';
-    $('loadMsg').innerHTML = `画像を読み込めませんでした：<b>${e}</b><br>ファイル名と置き場所（index.htmlと同じフォルダ）を確認してください`;
-  }
-}
 
 // ---- 設定画面 ----
 function currentGame(){ return document.querySelector('input[name=game]:checked').value; }
+function selectedDummies(){
+  const a = [];
+  if ($('dmYellow').checked) a.push(DUMMY.yellow);
+  if ($('dmGreen').checked)  a.push(DUMMY.green);
+  return a;
+}
 function updateGameUI(){
   const g = currentGame();
-  document.querySelectorAll('.ct').forEach(e => e.style.display = g === 'count' ? '' : 'none');
+  document.querySelectorAll('.dm').forEach(e => e.style.display = g === 'dummy' ? '' : 'none');
   $('stepRow').style.display = $('mode').value === 'adaptive' ? '' : 'none';
-  $('lead').innerHTML = g === 'react'
-    ? '力士が廻し姿になったら、すぐにボタンを押してください'
-    : '力士が廻し姿になったら、すぐにボタンを押してください。<br>あわせて、指定された力士が何回通ったか数えてください';
-  if (!sprites.length) return;
-  const s = sprites[g === 'count' ? parseInt($('target').value) : 0];
-  $('demo').innerHTML = `<img src="${s.k.src}">→<img src="${s.m.src}">になったら「押す」`;
+  const sq = c => `<span class="sq" style="background:${c}"></span>`;
+  let html = `<div>${sq(BLUE)}→${sq(RED)}になったら「押す」</div>`;
+  const ds = selectedDummies();
+  if (g === 'dummy' && ds.length) html += `<div>${sq(BLUE)}→${ds.map(d => sq(d.code)).join('')}のときは押さない</div>`;
+  $('demo').innerHTML = html;
+  const bad = g === 'dummy' && !ds.length;
+  $('warnMsg').textContent = bad ? 'ダミーの色を1つ以上選んでください' : '';
+  $('startBtn').disabled = bad;
 }
 document.querySelectorAll('input[name=game]').forEach(r => r.onchange = updateGameUI);
-$('mode').onchange = updateGameUI;
-$('target').onchange = updateGameUI;
+['mode','dmYellow','dmGreen'].forEach(id => $(id).onchange = updateGameUI);
 $('minus').onclick = () => { $('trials').value = Math.max(1, (parseInt($('trials').value) || 20) - 5); };
 $('plus').onclick  = () => { $('trials').value = Math.min(100, (parseInt($('trials').value) || 20) + 5); };
 
@@ -309,24 +239,18 @@ function updateEq(){
 }
 updateEq();
 updateGameUI();
-preload();
 
 function rand(a, b){ return a + Math.random() * (b - a); }
 function shuffle(a){
   for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-function nextChar(){
-  if (!bag.length) bag = shuffle(sprites.map((_, i) => i));
-  return bag.pop();
-}
+// 赤（押す）とダミー（押さない）の順番を作る
 function buildSeq(){
   const n = totalTrials;
-  targetCount = n === 1 ? 1 : Math.min(n - 1, Math.max(1, Math.round(n * rand(0.2, 0.4))));
-  const others = sprites.map((_, i) => i).filter(i => i !== targetIdx);
+  const nd = game === 'dummy' ? Math.min(n - 1, Math.round(n * dmRatio)) : 0;
   seq = [];
-  for (let i = 0; i < targetCount; i++) seq.push(targetIdx);
-  for (let i = targetCount; i < n; i++) seq.push(others[Math.floor(Math.random() * others.length)]);
+  for (let i = 0; i < n; i++) seq.push(i < nd ? 'dummy' : 'target');
   shuffle(seq);
 }
 
@@ -337,7 +261,7 @@ function initAudio(){
   if (!AC) return;
   if (!ctx) ctx = new AC();
   if (ctx.state !== 'running') ctx.resume();
-  const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();   // 無音を鳴らして音を有効化
+  const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
   s.buffer = b; s.connect(ctx.destination); s.start(0);
 }
 function enterFS(){
@@ -359,37 +283,30 @@ function releaseAwake(){ try{ if (wakeLock) wakeLock.release(); }catch(e){} wake
 
 // ---- 開始 ----
 $('startBtn').onclick = () => {
-  if (document.activeElement) document.activeElement.blur();   // キーボードを閉じる
+  if (document.activeElement) document.activeElement.blur();
   game = currentGame();
   crossSec = parseFloat(document.querySelector('input[name=speed]:checked').value);
   totalTrials = Math.min(100, Math.max(1, parseInt($('trials').value) || 20));
+  $('trials').value = totalTrials;
   mode = $('mode').value;
   const L = clampStep(parseFloat($('stepL').value) || 10), R = clampStep(parseFloat($('stepR').value) || 20);
   $('stepL').value = L; $('stepR').value = R;
   step = { L: L / 100, R: R / 100 };
+  dmRatio = parseFloat($('dmRatio').value);
+  dmColors = selectedDummies();
   useFx = $('useFx').checked;
   if (useFx) initAudio();
   enterFS(); keepAwake();
+  buildSeq();
   $('setup').style.display = 'none';
-  if (game === 'count'){
-    targetIdx = parseInt($('target').value);
-    buildSeq();
-    $('introK').src = sprites[targetIdx].k.src;
-    $('introM').src = sprites[targetIdx].m.src;
-    $('intro').style.display = 'flex';
-  } else {
-    beginRun();
-  }
+  running = true; updateProgress(); countdown(3);
 };
-$('introBtn').onclick = () => { if (useFx) initAudio(); $('intro').style.display = 'none'; beginRun(); };
-function beginRun(){ running = true; updateProgress(); countdown(3); }
 
 function countdown(n){
   if (n === 0) return nextTrial();
   showToast(String(n), '#6b7280');
   setTimeout(() => countdown(n - 1), 1000);
 }
-
 function updateProgress(){
   $('count').textContent = `${Math.min(trialNo, totalTrials)} / ${totalTrials}`;
   $('progress').style.width = (records.length / totalTrials * 100) + '%';
@@ -426,27 +343,26 @@ function pickRatio(){
   return rand(0.1, 0.9);
 }
 
-// ---- 試行（両モード共通） ----
+// ---- 試行 ----
 function nextTrial(){
   if (!running) return;
   if (paused){ pendingNext = true; return; }
-  if (trialNo >= totalTrials) return game === 'count' ? showAnswer() : showResult();
+  if (trialNo >= totalTrials) return showResult();
   trialNo++;
   updateProgress();
-  if (t && t.sp){ t.sp.k.style.display = 'none'; t.sp.m.style.display = 'none'; }
-  const idx = game === 'count' ? seq[trialNo - 1] : nextChar();
-  const sp = sprites[idx];
-  sp.k.style.display = 'block'; sp.m.style.display = 'none';
+  const kind = seq[trialNo - 1];
+  const to = kind === 'target' ? { name:'赤', code:RED } : dmColors[Math.floor(Math.random() * dmColors.length)];
   const W = area.clientWidth, H = area.clientHeight;
-  const size = rand(0.16, 0.28) * Math.min(W, H);
+  const size = rand(0.08, 0.18) * Math.min(W, H);
   const targetX = Math.max(size / 2 + 4, pickRatio() * W);
   const changeFrac = Math.min(0.98, Math.max(0.02, (W + size / 2 - targetX) / (W + size)));
   t = {
-    x0: W, x1: -size, y0: rand(0, H - size), y1: rand(0, H - size), size, sp,
-    isTarget: game === 'count' && idx === targetIdx,
+    kind, toName: to.name, toCode: to.code,
+    x0: W, x1: -size, y0: rand(0, H - size), y1: rand(0, H - size), size,
     start: performance.now(), dur: crossSec * 1000 * (W + size) / W, changeFrac,
     changed: false, changeTime: null, changeX: null, done: false
   };
+  block.style.background = BLUE;
   block.style.width = block.style.height = size + 'px';
   block.style.transform = `translate(${t.x0}px, ${t.y0}px)`;
   block.style.display = 'block';
@@ -462,32 +378,43 @@ function stepFrame(now){
   block.style.transform = `translate(${x}px, ${y}px)`;
   if (!t.changed && p >= t.changeFrac){
     t.changed = true; t.changeTime = now; t.changeX = x + t.size / 2;
-    t.sp.k.style.display = 'none'; t.sp.m.style.display = 'block';
+    block.style.background = t.toCode;   // 色が変わる
   }
-  if (p >= 1 && t.changed && now - t.changeTime >= MIN_WINDOW){ endTrial(false, null); return; }
+  if (p >= 1 && t.changed && now - t.changeTime >= MIN_WINDOW){
+    endTrial(t.kind === 'target' ? 'miss' : 'reject', null);   // 押さずに通過
+    return;
+  }
   requestAnimationFrame(stepFrame);
 }
 
 function respond(){
   if (!running || paused || !t || t.done) return;
-  if (!t.changed){ falseAlarms++; buzz(); showToast('まだ着物です', '#e53935'); return; }
-  endTrial(true, performance.now() - t.changeTime);
+  if (!t.changed){ falseAlarms++; buzz(); showToast('まだ青です', '#374151'); return; }
+  const rt = performance.now() - t.changeTime;
+  endTrial(t.kind === 'target' ? 'hit' : 'commission', rt);
 }
 
-function endTrial(hit, rt){
+// 結果：hit=正反応 / miss=見逃し / commission=ダミーで押した / reject=ダミーで正しく押さなかった
+const RES_JA = { hit:'正反応', miss:'見逃し', commission:'ダミーで押した', reject:'正しく押さない' };
+function endTrial(res, rt){
   t.done = true;
   block.style.display = 'none';
   const W = area.clientWidth;
   const side = t.changeX < W / 2 ? '左' : '右';
-  records.push({ trial: trialNo, name: t.sp.name, isTarget: t.isTarget, hit, rt: rt ? Math.round(rt) : '', side,
+  records.push({ trial: trialNo, kind: t.kind, color: t.toName, res, rt: rt ? Math.round(rt) : '', side,
                  xRatio: (t.changeX / W).toFixed(2), level: mode === 'adaptive' ? level.toFixed(2) : '' });
-  if (mode === 'adaptive'){
-    level = hit ? Math.max(0.05, level - step.L) : Math.min(0.9, level + step.R);
+  if (mode === 'adaptive' && t.kind === 'target'){   // 適応はで赤の試行だけで動かす
+    level = res === 'hit' ? Math.max(0.05, level - step.L) : Math.min(0.9, level + step.R);
     minLevel = Math.min(minLevel, level);
   }
-  if (hit) chime(); else buzz();
+  const ok = res === 'hit' || res === 'reject';
+  if (ok) chime(); else buzz();
   updateProgress();
-  showToast(hit ? 'OK！' : (side === '左' ? '← 左側で見逃し' : '見逃し'), hit ? '#22a06b' : '#6b7280');
+  const msg = res === 'hit' ? 'OK！'
+            : res === 'reject' ? 'OK！（押さない色）'
+            : res === 'commission' ? `${t.toName}は押しません`
+            : (side === '左' ? '← 左側で見逃し' : '見逃し');
+  showToast(msg, ok ? '#22a06b' : '#374151');
   setTimeout(nextTrial, rand(900, 1600));
 }
 
@@ -508,15 +435,13 @@ function setPause(on){
     if (t && !t.done){ t.start += d; if (t.changeTime !== null) t.changeTime += d; }
     paused = false;
     $('pauseLayer').style.display = 'none';
-    if (useFx) initAudio();   // 中断で止まった音を戻す
+    if (useFx) initAudio();
     keepAwake();
     if (pendingNext){ pendingNext = false; setTimeout(nextTrial, 800); }
   }
 }
 $('pauseBtn').onclick = () => setPause(true);
 $('resumeBtn').onclick = () => setPause(false);
-
-// 別アプリに切り替えた・画面を回転したときは自動で一時停止
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
 window.addEventListener('orientationchange', () => setPause(true));
 
@@ -529,29 +454,11 @@ function press(){
 $('hit').addEventListener('pointerdown', e => { e.preventDefault(); press(); });
 document.addEventListener('keydown', e => { if (e.code === 'Space' && running){ e.preventDefault(); press(); } });
 
-// ---- 回答画面（追視＋数える） ----
-function showAnswer(){
-  running = false;
-  answerVal = 0;
-  $('aVal').textContent = '0';
-  $('ansK').src = sprites[targetIdx].k.src;
-  $('ansM').src = sprites[targetIdx].m.src;
-  $('answer').style.display = 'flex';
-}
-$('aMinus').onclick = () => { answerVal = Math.max(0, answerVal - 1); $('aVal').textContent = answerVal; };
-$('aPlus').onclick  = () => { answerVal = Math.min(totalTrials, answerVal + 1); $('aVal').textContent = answerVal; };
-$('ansBtn').onclick = () => {
-  answerOK = answerVal === targetCount;
-  if (answerOK) chime(); else buzz();
-  $('answer').style.display = 'none';
-  showResult();
-};
-
 // ---- 結果 ----
 function showResult(){
   running = false;
   const card = side => {
-    const r = records.filter(d => d.side === side), h = r.filter(d => d.hit);
+    const r = records.filter(d => d.kind === 'target' && d.side === side), h = r.filter(d => d.res === 'hit');
     const rate = r.length ? Math.round(h.length / r.length * 100) : null;
     const mean = h.length ? Math.round(h.reduce((a, d) => a + d.rt, 0) / h.length) : null;
     return `<div class="side"><h3>${side}半分で変化</h3>
@@ -559,33 +466,36 @@ function showResult(){
       <div class="meter"><div style="width:${rate || 0}%"></div></div>
       <div class="small">正反応 ${h.length} / ${r.length}<br>平均反応時間 ${mean === null ? '–' : mean + ' ms'}</div></div>`;
   };
-  const countHtml = game === 'count'
-    ? `<div class="countbox"><div class="mark ${answerOK ? 'ok' : 'ng'}">${answerOK ? '〇' : '×'}</div>
-       <p class="lead" style="font-size:22px;margin:0">正解は <b>${targetCount}回</b> でした<br>あなたの答え：${answerVal}回</p></div>`
-    : '';
+  const dcard = side => {
+    const r = records.filter(d => d.kind === 'dummy' && d.side === side), c = r.filter(d => d.res === 'commission');
+    return `<div class="side"><h3>${side}半分で変化</h3>
+      <div class="big">${c.length} / ${r.length}</div>
+      <div class="small">ダミー色で押してしまった回数</div></div>`;
+  };
+  const dummyHtml = game === 'dummy'
+    ? `<p class="lead">ダミー色（${dmColors.map(d => d.name).join('・')}）への反応</p><div class="sides">${dcard('左')}${dcard('右')}</div>` : '';
   const adaptInfo = mode === 'adaptive'
     ? `<br>適応モード（左${Math.round(step.L * 100)}%／右${Math.round(step.R * 100)}%）：最も左の到達位置 ${minLevel.toFixed(2)}／終了時 ${level.toFixed(2)}（0=左端, 1=右端）` : '';
-  $('summary').innerHTML = countHtml +
-    `<p class="lead">正反応率（廻し姿に反応できた割合）</p>
+  $('summary').innerHTML =
+    `<p class="lead">正反応率（赤に変わったときに押せた割合）</p>
      <div class="sides">${card('左')}${card('右')}</div>
-     <p class="small" style="text-align:center">お手つき（着物のときに押した回数）：${falseAlarms}${adaptInfo}</p>`;
+     ${dummyHtml}
+     <p class="small" style="text-align:center">お手つき（青のときに押した回数）：${falseAlarms}${adaptInfo}</p>`;
   $('result').style.display = 'flex';
   exitFS(); releaseAwake();
 }
 
 // ---- CSV（iPadは共有メニュー、パソコンはダウンロード） ----
 $('csvBtn').onclick = () => {
-  const head = [`ゲーム,${game === 'count' ? '追視＋数える' : '追視'}`, `速さ(横断秒),${crossSec}`, `位置モード,${mode}`];
+  const head = [`ゲーム,${game === 'dummy' ? 'ダミー色あり' : '追視'}`, `速さ(横断秒),${crossSec}`, `位置モード,${mode}`];
   if (mode === 'adaptive') head.push(`刻み幅(左%/右%),${Math.round(step.L * 100)}/${Math.round(step.R * 100)}`);
+  if (game === 'dummy') head.push(`ダミーの色,${dmColors.map(d => d.name).join('・')}`, `ダミーの割合,${dmRatio}`);
   head.push(`お手つき,${falseAlarms}`);
-  if (game === 'count'){
-    head.push(`数える力士,${sprites[targetIdx].name}`, `正解回数,${targetCount}`, `回答,${answerVal}`, `判定,${answerOK ? '〇' : '×'}`);
-  }
-  const lines = head.concat(['', '試行,力士,数える対象,正反応,反応時間ms,左右,変化位置(0左-1右),適応レベル'])
-    .concat(records.map(d => [d.trial, d.name, d.isTarget ? 1 : 0, d.hit ? 1 : 0, d.rt, d.side, d.xRatio, d.level].join(',')));
+  const lines = head.concat(['', '試行,種類,変わった色,結果,反応時間ms,左右,変化位置(0左-1右),適応レベル'])
+    .concat(records.map(d => [d.trial, d.kind === 'target' ? '赤(押す)' : 'ダミー', d.color, RES_JA[d.res], d.rt, d.side, d.xRatio, d.level].join(',')));
   const csv = '\uFEFF' + lines.join('\r\n');
   const dt = new Date(), p2 = n => String(n).padStart(2, '0');
-  const name = `sumo_${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}_${p2(dt.getHours())}${p2(dt.getMinutes())}.csv`;
+  const name = `color_${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}_${p2(dt.getHours())}${p2(dt.getMinutes())}.csv`;
   const blob = new Blob([csv], {type: 'text/csv'});
   try{
     const file = new File([blob], name, {type: 'text/csv'});
