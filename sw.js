@@ -1,9 +1,6 @@
-const CACHE = 'sumo-v1';   // index.htmlや画像を更新したら v2, v3… に変える
-const FILES = ['./', './index.html',
-  './kimono1.png','./kimono2.png','./kimono3.png','./kimono4.png','./kimono5.png',
-  './mawashi1.png','./mawashi2.png','./mawashi3.png','./mawashi4.png','./mawashi5.png'];
+const CACHE = 'color-v1';   // index.htmlを更新したら v2, v3… に変える
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
